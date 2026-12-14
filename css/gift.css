@@ -1,0 +1,581 @@
+/* ==========================================================================
+   Подарок «Ночной сад» — статичная сцена (шаг 1–2)
+   Разметка, токены, статичные стили. Рост цветов и анимации — js/gift.js.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Токены дизайн-системы «Ночной сад»
+   -------------------------------------------------------------------------- */
+:root {
+  /* Палитра сада */
+  --garden-bg-1: #070B14;
+  --garden-bg-2: #0A111E;
+  --garden-bg-3: #16233A;
+  --garden-vignette: rgba(2, 4, 9, .78);
+  --petal-blush: #FFE4F2;
+  --petal-rose: #FFA8D6;
+  --petal-lilac: #C6A3FF;
+  --petal-aqua: #9AE8FF;
+  --core-cream: #FFF0C2;
+  --core-gold: #FFD489;
+  --stem: #7EDCB0;
+  --leaf: #3F9179;
+  --spore-lilac: #E4C8FF;
+  --spore-gold: #FFE9A8;
+  --spore-white: #E6F7FF;
+
+  /* Свечение */
+  --glow-petal-rose: rgba(255, 168, 214, .50);
+  --glow-petal-lilac: rgba(198, 163, 255, .48);
+  --glow-core: rgba(255, 212, 137, .62);
+  --glow-ambient: rgba(140, 205, 255, .16);
+
+  /* Безопасные зоны экрана */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Движение */
+  --ease-rise: cubic-bezier(.16, .84, .28, 1);
+  --ease-petal: cubic-bezier(.34, 1.42, .5, 1);
+  --ease-core: cubic-bezier(.22, .9, .3, 1);
+  --ease-sway: cubic-bezier(.45, 0, .55, 1);
+  --ease-pulse: cubic-bezier(.4, 0, .6, 1);
+  --ease-wither: cubic-bezier(.55, 0, 1, .45);
+  --dur-stem: 440ms;
+  --dur-petal: 600ms;
+  --dur-petal-step: 96ms;
+  --dur-core: 360ms;
+  --delay-core: 620ms;
+  --dur-sway: 4600ms;
+  --dur-pulse: 3800ms;
+  --sway-angle: 2.2deg;
+  --pulse-min: .72;
+  --pulse-max: 1;
+
+  /* Визуальный размер цветка: JS переводит px в единицы viewBox */
+  --flower-size: clamp(120px, 26vw, 240px);
+
+  /* Слои */
+  --z-bg: 0;
+  --z-ambient: 1;
+  --z-garden: 3;
+  --z-spore: 4;
+  --z-vignette: 5;
+}
+
+/* --------------------------------------------------------------------------
+   Каркас страницы
+   -------------------------------------------------------------------------- */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--garden-bg-1);
+  color-scheme: dark;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(ellipse at 50% 112%,
+    var(--garden-bg-3) 0%,
+    var(--garden-bg-2) 46%,
+    var(--garden-bg-1) 100%);
+}
+
+/* Звёздная пыль и две мягкие туманности, без анимации */
+.gift::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  opacity: .5;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 240px at 76% 20%, var(--glow-petal-lilac), transparent 72%),
+    radial-gradient(circle 280px at 16% 74%, var(--glow-ambient), transparent 74%),
+    radial-gradient(1.6px 1.6px at 12% 16%, rgba(230, 247, 255, .9), transparent),
+    radial-gradient(1.4px 1.4px at 27% 9%, rgba(230, 247, 255, .7), transparent),
+    radial-gradient(1.8px 1.8px at 41% 23%, rgba(228, 200, 255, .8), transparent),
+    radial-gradient(1.4px 1.4px at 56% 13%, rgba(230, 247, 255, .6), transparent),
+    radial-gradient(1.7px 1.7px at 68% 27%, rgba(255, 233, 168, .7), transparent),
+    radial-gradient(1.4px 1.4px at 83% 16%, rgba(230, 247, 255, .85), transparent),
+    radial-gradient(1.5px 1.5px at 93% 31%, rgba(228, 200, 255, .65), transparent),
+    radial-gradient(1.4px 1.4px at 7% 42%, rgba(230, 247, 255, .55), transparent),
+    radial-gradient(1.6px 1.6px at 21% 57%, rgba(255, 233, 168, .6), transparent),
+    radial-gradient(1.4px 1.4px at 34% 45%, rgba(230, 247, 255, .7), transparent),
+    radial-gradient(1.8px 1.8px at 49% 66%, rgba(228, 200, 255, .55), transparent),
+    radial-gradient(1.4px 1.4px at 63% 49%, rgba(230, 247, 255, .65), transparent),
+    radial-gradient(1.5px 1.5px at 78% 59%, rgba(230, 247, 255, .5), transparent),
+    radial-gradient(1.4px 1.4px at 90% 47%, rgba(228, 200, 255, .6), transparent),
+    radial-gradient(1.7px 1.7px at 9% 79%, rgba(230, 247, 255, .5), transparent),
+    radial-gradient(1.4px 1.4px at 29% 88%, rgba(230, 247, 255, .65), transparent),
+    radial-gradient(1.5px 1.5px at 45% 80%, rgba(228, 200, 255, .5), transparent),
+    radial-gradient(1.4px 1.4px at 61% 90%, rgba(230, 247, 255, .55), transparent),
+    radial-gradient(1.6px 1.6px at 86% 84%, rgba(255, 233, 168, .5), transparent);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, rgba(0, 0, 0, .8) 58%, rgba(0, 0, 0, .2) 100%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, rgba(0, 0, 0, .8) 58%, rgba(0, 0, 0, .2) 100%);
+}
+
+/* Виньетка поверх сцены */
+.gift::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-vignette);
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%,
+    transparent 52%,
+    var(--garden-vignette) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Сцена и холст
+   -------------------------------------------------------------------------- */
+.gift__stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-garden);
+  pointer-events: auto;
+}
+
+.gift__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Безсловесная подсказка: кольца у нижнего центра */
+.gift__hint {
+  opacity: 1;
+}
+
+.gift__hint-ring {
+  fill: none;
+  stroke: var(--petal-lilac);
+  stroke-opacity: .5;
+  stroke-width: 1.5;
+}
+
+/* Слои сада и искр не перехватывают тапы */
+.gift__garden,
+.gift__sparks {
+  pointer-events: none;
+}
+
+.gift__sparks {
+  --spore: var(--spore-lilac);
+}
+
+/* Светлячки: дрейф по короткой дуге + мерцание */
+.gift__fireflies {
+  pointer-events: none;
+}
+
+.gift__firefly {
+  will-change: transform, opacity;
+  animation:
+    firefly-fly var(--fly-dur, 15s) ease-in-out var(--fly-delay, 0s) infinite alternate,
+    firefly-flicker var(--flicker-dur, 6s) ease-in-out var(--flicker-delay, 0s) infinite alternate;
+}
+
+@keyframes firefly-fly {
+  from {
+    transform: translate(calc(var(--dx, 24px) * -1), calc(var(--dy, 24px) * -1));
+  }
+
+  to {
+    transform: translate(var(--dx, 24px), var(--dy, 24px));
+  }
+}
+
+@keyframes firefly-flicker {
+  from {
+    opacity: .25;
+  }
+
+  to {
+    opacity: .9;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Цветок
+   -------------------------------------------------------------------------- */
+.flower {
+  --petal-base: var(--petal-rose);
+  --petal-shine: var(--petal-blush);
+  will-change: transform;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* Покачивание — вокруг основания (0,0) */
+.flower__sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* Головка: своя точка вращения для раскрытия и пульса */
+.flower__head,
+.flower__core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Лепестки: веер из шести штук через --i, раскрытие из сжатого бутона */
+.flower__petal {
+  --rot: calc(var(--i, 0) * 60deg);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--rot));
+  animation: petal-open var(--dur-petal) var(--ease-petal) both;
+  animation-delay: calc(var(--stem-delay, 0ms) + var(--i, 0) * var(--dur-petal-step));
+}
+
+/* Страховка на случай, если var() в презентационном атрибуте не разрешится */
+.flower__petal {
+  fill: var(--petal-base);
+}
+
+.flower__leaf {
+  fill: var(--leaf);
+}
+
+.flower__stem {
+  fill: none;
+}
+
+/* Палитры цветков */
+.flower--rose {
+  --petal-base: var(--petal-rose);
+  --petal-shine: var(--petal-blush);
+}
+
+.flower--lilac {
+  --petal-base: var(--petal-lilac);
+  --petal-shine: var(--spore-lilac);
+}
+
+.flower--aqua {
+  --petal-base: var(--petal-aqua);
+  --petal-shine: var(--spore-white);
+}
+
+.flower--blush {
+  --petal-base: var(--petal-blush);
+  --petal-shine: var(--petal-rose);
+}
+
+/* --------------------------------------------------------------------------
+   Планшет и десктоп: только мелкие штрихи
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .gift__hint-ring {
+    stroke-width: 1.6;
+  }
+}
+
+@media (min-width: 1440px) {
+  .gift__hint-ring {
+    stroke-width: 1.8;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Уважение к системной настройке уменьшения анимации
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-stem: 0ms;
+    --dur-petal: 200ms;
+    --dur-petal-step: 0ms;
+    --dur-sway: 0ms;
+    --dur-pulse: 0ms;
+  }
+}
+
+/* ==========================================================================
+   Оживление сада (шаг 3–5)
+   Рост стебля → раскрытие лепестков → сердцевина → ореол → покачивание.
+   Все задержки считаются от момента вставки цветка в .gift__garden.
+   ========================================================================== */
+
+/* Стебель растёт вверх от основания (0,0) через scaleY */
+.flower__stem {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stem-rise var(--dur-stem) var(--ease-rise) both;
+  animation-delay: var(--stem-delay, 0ms);
+}
+
+@keyframes stem-rise {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Листья проявляются, пока стебель ещё тянется вверх */
+.flower__leaf {
+  opacity: 0;
+  animation: leaf-in 320ms var(--ease-rise) both;
+  animation-delay: 260ms;
+}
+
+@keyframes leaf-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Раскрытие лепестков: бутон сжимается в точку, затем лепесток выстреливает */
+@keyframes petal-open {
+  from {
+    opacity: 0;
+    transform: rotate(var(--rot)) scale(.16);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  78% {
+    transform: rotate(var(--rot)) scale(1.07);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot)) scale(1);
+  }
+}
+
+/* Сердцевина появляется, когда лепестки уже раскрылись */
+.flower__core {
+  animation: core-pop var(--dur-core) var(--ease-core) both;
+  animation-delay: var(--delay-core);
+}
+
+@keyframes core-pop {
+  from {
+    opacity: 0;
+    transform: scale(.35);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Ореол: мягкое проявление, затем дыхание свечения */
+.flower__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    halo-in 520ms var(--ease-rise) 120ms both,
+    core-pulse var(--dur-pulse) ease-in-out 1200ms infinite alternate;
+}
+
+@keyframes halo-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes core-pulse {
+  from {
+    opacity: var(--pulse-min);
+  }
+
+  to {
+    opacity: var(--pulse-max);
+  }
+}
+
+/* Покачивание вокруг основания — включается после раскрытия */
+.flower__sway {
+  animation: flower-sway var(--dur-sway) var(--ease-sway) infinite;
+  animation-delay: calc(var(--sway-delay, 0ms) + 2.2s);
+  will-change: transform;
+}
+
+@keyframes flower-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--sway-angle) * -1));
+  }
+
+  50% {
+    transform: rotate(var(--sway-angle));
+  }
+}
+
+/* Увядание старейшего цветка: уходит вниз и гаснет */
+.flower--wither .flower__sway {
+  animation: wither 980ms var(--ease-wither) forwards;
+}
+
+@keyframes wither {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(.9);
+  }
+}
+
+/* Искры: разлетаются от точки тапа и гаснут */
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-fly 1700ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(.4);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.2);
+  }
+}
+
+/* Вспышка земли: кольцо расходится на первом тапе */
+.gift__burst {
+  fill: none;
+  stroke: rgba(154, 232, 255, .55);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst-ring 520ms var(--ease-rise) forwards;
+  pointer-events: none;
+}
+
+@keyframes burst-ring {
+  0% {
+    opacity: .9;
+    transform: scale(1);
+  }
+
+  25% {
+    opacity: .75;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.9);
+  }
+}
+
+/* Подсказка: кольца дышат со сдвигом фазы, пока не вырос первый цветок */
+.gift__hint-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hint-pulse var(--dur-pulse) var(--ease-pulse) infinite;
+  animation-delay: var(--hint-delay, 0ms);
+}
+
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: .55;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: .15;
+    transform: scale(1.06);
+  }
+}
+
+.gift--started .gift__hint {
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Уменьшенная анимация: рост и покачивание отключаем, лепестки только гаснут
+   -------------------------------------------------------------------------- */
+@keyframes petal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}@media (prefers-reduced-motion: reduce) {
+  .flower__stem,
+  .flower__sway,
+  .flower__core,
+  .flower__halo,
+  .gift__hint-ring {
+    animation: none;
+  }
+
+  .flower__leaf {
+    animation: none;
+    opacity: 1;
+  }
+
+  .flower__halo {
+    opacity: 1;
+  }
+
+  .flower__petal {
+    animation: petal-fade 200ms linear both;
+  }
+
+  /* Искры и вспышка в этом режиме не показываются */
+  .spark,
+  .gift__burst {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* Светлячки замирают статичными точками */
+  .gift__firefly {
+    animation: none;
+    opacity: .35;
+  }
+
+  .flower--wither .flower__sway {
+    animation: wither 300ms linear forwards;
+  }
+}
