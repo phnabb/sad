@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070B14">
+  <meta name="color-scheme" content="dark">
+  <title>Сад</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/gift.css">
+</head>
+<body class="gift">
+
+  <!-- Сцена подарка. Весь экран безсловесный: подсказка, сад и искры. -->
+  <div class="gift__stage" aria-hidden="true">
+    <svg class="gift__canvas" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+
+        <!-- ==================== Градиенты ==================== -->
+
+        <!-- Сердцевина: тёплое ядро с растворением к краю -->
+        <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF0C2"/>
+          <stop offset="55%" stop-color="#FFD489"/>
+          <stop offset="100%" stop-color="rgba(255,212,137,0)"/>
+        </radialGradient>
+
+        <!-- Ореол вокруг головки цветка -->
+        <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,168,214,.42)"/>
+          <stop offset="58%" stop-color="rgba(198,163,255,.18)"/>
+          <stop offset="100%" stop-color="rgba(198,163,255,0)"/>
+        </radialGradient>
+
+        <!-- Свечение светлячка -->
+        <radialGradient id="fairyGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF6D8"/>
+          <stop offset="45%" stop-color="rgba(255,246,216,.55)"/>
+          <stop offset="100%" stop-color="rgba(255,246,216,0)"/>
+        </radialGradient>
+
+        <!-- ==================== Символы ==================== -->
+
+        <!-- Лепесток: база в (0,0), рост вверх по −Y, высота ≈66, ширина ≈36 -->
+        <g id="petal">
+          <path d="M0 0 C-11 -8 -21 -26 -18 -44 C-15 -58 -4 -64 0 -66 C4 -64 15 -58 18 -44 C21 -26 11 -8 0 0 Z"
+                fill="var(--petal-base, #FFA8D6)"/>
+          <path d="M0 -9 C-4 -19 -6 -30 -3 -41"
+                fill="none" stroke="var(--petal-shine, #FFE4F2)"
+                stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        </g>
+
+        <!-- Лист: растёт вправо от своей базы (0,0) -->
+        <g id="leaf">
+          <path d="M0 0 C14 -7 30 -3 39 8 C25 15 9 13 0 0 Z" fill="var(--leaf, #3F9179)"/>
+          <path d="M3 2 C13 1 25 5 33 9" fill="none" stroke="var(--stem, #7EDCB0)"
+                stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+        </g>
+
+        <!-- Стебель: база (0,0), верх (0,−152) -->
+        <g id="stem">
+          <path d="M0 0 C-9 -46 11 -104 0 -152" fill="none"
+                stroke="var(--stem, #7EDCB0)" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- Сердцевина: диск, шесть тычинок по радиусу 8.5, светлая точка -->
+        <g id="core">
+          <circle r="13" fill="url(#coreGrad)"/>
+          <circle r="2.2" cx="8.5" cy="0" fill="var(--core-gold, #FFD489)"/>
+          <circle r="2.2" cx="4.25" cy="7.361" fill="var(--core-gold, #FFD489)"/>
+          <circle r="2.2" cx="-4.25" cy="7.361" fill="var(--core-gold, #FFD489)"/>
+          <circle r="2.2" cx="-8.5" cy="0" fill="var(--core-gold, #FFD489)"/>
+          <circle r="2.2" cx="-4.25" cy="-7.361" fill="var(--core-gold, #FFD489)"/>
+          <circle r="2.2" cx="4.25" cy="-7.361" fill="var(--core-gold, #FFD489)"/>
+          <circle r="4" fill="var(--core-cream, #FFF0C2)" opacity=".9"/>
+        </g>
+
+        <!-- Ореол -->
+        <g id="halo">
+          <ellipse rx="86" ry="86" fill="url(#haloGrad)"/>
+        </g>
+
+        <!-- Искра: четырёхлучевой ромб + яркое ядро -->
+        <g id="spark">
+          <path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4 Z"
+                fill="var(--spore, #E4C8FF)"/>
+          <circle r="2" fill="#FFFFFF" opacity=".9"/>
+        </g>
+
+        <!-- Полный цветок: растёт вверх от точки (0,0), в которую JS ставит transform -->
+        <g id="flower">
+          <g class="flower__sway">
+            <use href="#halo" class="flower__halo" transform="translate(0,-152)"/>
+            <use href="#stem" class="flower__stem"/>
+            <use href="#leaf" class="flower__leaf" transform="translate(-1,-64) rotate(-38) scale(1.05)"/>
+            <use href="#leaf" class="flower__leaf" transform="translate(2,-98) rotate(28) scale(.92)"/>
+            <g transform="translate(0,-152)">
+              <g class="flower__head">
+                <use href="#petal" class="flower__petal" style="--i:0"/>
+                <use href="#petal" class="flower__petal" style="--i:1"/>
+                <use href="#petal" class="flower__petal" style="--i:2"/>
+                <use href="#petal" class="flower__petal" style="--i:3"/>
+                <use href="#petal" class="flower__petal" style="--i:4"/>
+                <use href="#petal" class="flower__petal" style="--i:5"/>
+                <use href="#core" class="flower__core"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+      </defs>
+
+      <!-- Безсловесная подсказка: концентрические кольца у нижнего центра -->
+      <g class="gift__hint">
+        <circle class="gift__hint-ring" cx="500" cy="770" r="22" style="--hint-delay:0ms"/>
+        <circle class="gift__hint-ring" cx="500" cy="770" r="44" style="--hint-delay:600ms"/>
+        <circle class="gift__hint-ring" cx="500" cy="770" r="66" style="--hint-delay:1200ms"/>
+      </g>
+
+      <!-- Светлячки: медленный дрейф и мерцание.
+           Внешняя группа — якорь на месте светлячка, внутренняя — анимируемая. -->
+      <g class="gift__fireflies">
+        <g transform="translate(140,700)">
+          <g class="gift__firefly" style="--dx:-28px;--dy:20px;--fly-dur:15s;--fly-delay:-3s;--flicker-dur:6s;--flicker-delay:-1.5s">
+            <circle r="14" fill="url(#fairyGrad)" opacity=".55"/>
+            <circle r="3.2" fill="var(--spore-gold)"/>
+          </g>
+        </g>
+        <g transform="translate(300,520)">
+          <g class="gift__firefly" style="--dx:24px;--dy:-26px;--fly-dur:12.5s;--fly-delay:-7s;--flicker-dur:5.2s;--flicker-delay:-3.2s">
+            <circle r="13" fill="url(#fairyGrad)" opacity=".5"/>
+            <circle r="3.6" fill="var(--spore-white)"/>
+          </g>
+        </g>
+        <g transform="translate(520,760)">
+          <g class="gift__firefly" style="--dx:-32px;--dy:-18px;--fly-dur:17s;--fly-delay:-1s;--flicker-dur:6.8s;--flicker-delay:-4.6s">
+            <circle r="12" fill="url(#fairyGrad)" opacity=".5"/>
+            <circle r="3" fill="var(--spore-gold)"/>
+          </g>
+        </g>
+        <g transform="translate(700,540)">
+          <g class="gift__firefly" style="--dx:30px;--dy:22px;--fly-dur:13.5s;--fly-delay:-9s;--flicker-dur:5.6s;--flicker-delay:-2.2s">
+            <circle r="15" fill="url(#fairyGrad)" opacity=".6"/>
+            <circle r="4" fill="var(--spore-white)"/>
+          </g>
+        </g>
+        <g transform="translate(860,680)">
+          <g class="gift__firefly" style="--dx:-22px;--dy:-30px;--fly-dur:16s;--fly-delay:-5s;--flicker-dur:7s;--flicker-delay:-5.4s">
+            <circle r="13" fill="url(#fairyGrad)" opacity=".5"/>
+            <circle r="3.4" fill="var(--spore-gold)"/>
+          </g>
+        </g>
+        <g transform="translate(420,300)">
+          <g class="gift__firefly" style="--dx:26px;--dy:24px;--fly-dur:14s;--fly-delay:-11s;--flicker-dur:5s;--flicker-delay:-1s">
+            <circle r="12" fill="url(#fairyGrad)" opacity=".45"/>
+            <circle r="3.8" fill="var(--spore-white)"/>
+          </g>
+        </g>
+        <g transform="translate(760,360)">
+          <g class="gift__firefly" style="--dx:-24px;--dy:28px;--fly-dur:18s;--fly-delay:-6.5s;--flicker-dur:6.4s;--flicker-delay:-3.8s">
+            <circle r="14" fill="url(#fairyGrad)" opacity=".55"/>
+            <circle r="3.1" fill="var(--spore-gold)"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Сад: сюда JS добавляет выросшие цветы -->
+      <g class="gift__garden"></g>
+
+      <!-- Искры -->
+      <g class="gift__sparks"></g>
+    </svg>
+  </div>
+
+  <!-- Рост цветов и анимации — следующий шаг -->
+  <script src="js/gift.js" defer></script>
+</body>
+</html>
